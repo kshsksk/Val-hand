@@ -1,0 +1,935 @@
+-- This file was deobfuscated & Cleaned using SigmaBot V7 | .gg/Zame2JAGDr
+
+local httpService = game:GetService("HttpService")
+local assetService = game:GetService("AssetService")
+local list = {}
+
+for _, value in ipairs({
+{ "isfile", isfile }, { "writefile", writefile }, { "getcustomasset", getcustomasset }, { "makefolder", makefolder }, { "isfolder", isfolder }, }) do
+    if type(value[2]) ~= "function" then
+        list[#list + 1] = value[1]
+    end
+end
+
+if #list > 0 then
+    warn("[Valorant] Delta is missing: " .. table.concat(list, ", ") .. " - cannot run")
+    return
+end
+
+if not isfolder("AWildcat") then
+end
+
+if not isfolder("AWildcat/valorant") then
+end
+
+local function f1(text)
+    local list2 = {}
+    local list3 = {}
+    local list4 = {}
+    local list5 = {}
+    local count = 0
+    local count2 = 0
+
+    local function f2(p1, p2)
+        if p1 == nil or p1 == "" then
+            return nil
+        end
+
+    local v1 = tonumber(p1)
+
+    if not v1 then
+        return nil
+    end
+
+if v1 < 0 then
+    return p2 + v1 + 1
+end
+
+return v1
+end
+
+local function getText(p3, p4, p5)
+    local v2 = list3[f2(p3, #list3) or 0]
+
+    if not v2 then
+        return nil
+    end
+
+local v3 = list5[f2(p5, #list5) or 0] or { 0, 1, 0 }
+local v4 = list4[f2(p4, #list4) or 0] or { 0, 0 }
+
+return string.format(
+"[%.5f,%.5f,%.5f][%.4f,%.4f,%.4f][%.5f,%.5f,0]", v2[1], v2[2], v2[3], v3[1], v3[2], v3[3], v4[1], 1 - v4[2]
+)
+end
+
+for match in text:gmatch("[^\r\n]+") do
+    local sub = match:sub(1, 2)
+
+    if sub == "v " then
+        local v5, v6, v7 = match:match("^v%s+(%S+)%s+(%S+)%s+(%S+)")
+        list3[#list3 + 1] = { tonumber(v5) or 0, tonumber(v6) or 0, tonumber(v7) or 0 }
+    elseif sub == "vt" then
+        local v8, v9 = match:match("^vt%s+(%S+)%s+(%S+)")
+        list4[#list4 + 1] = { tonumber(v8) or 0, tonumber(v9) or 0 }
+    elseif sub == "vn" then
+        local v10, v11, v12 = match:match("^vn%s+(%S+)%s+(%S+)%s+(%S+)")
+        list5[#list5 + 1] = { tonumber(v10) or 0, tonumber(v11) or 1, tonumber(v12) or 0 }
+    elseif sub == "f " then
+        local list6 = {}
+
+        for match2 in match:gmatch("%S+") do
+            if match2 ~= "f" then
+                local v13, v14, v15 = match2:match("^(%-?%d+)/?(%-?%d*)/?(%-?%d*)")
+                local v16 = v13 and getText(v13, v14, v15)
+
+                if v16 then
+                    list6[#list6 + 1] = v16
+                end
+        end
+end
+
+for i = 2, #list6 - 1 do
+    list2[#list2 + 1] = list6[1]
+    list2[#list2 + 1] = list6[i]
+    list2[#list2 + 1] = list6[i + 1]
+
+    count2 = count2 + 1
+end
+
+count = count + 1
+
+if count % 4000 == 0 then
+    task.wait()
+end
+end
+end
+
+if count2 == 0 then
+    return nil, 0
+end
+
+return [[
+version 1.00
+]] .. count2 .. "\n" .. table.concat(list2), count2
+end
+
+local function getText2(text2)
+    local v17 = 5381
+
+    for j = 1, #text2 do
+        v17 = (v17 * 33 + text2:byte(j)) % 4294967296
+    end
+
+return string.format("%08x", v17)
+end
+
+local function f3(url)
+    local ok, result = pcall(function() return game:HttpGet(url) end)
+
+    if ok and type(result) == "string" and #result > 0 then
+        return result
+    end
+
+local v18 = request or http_request or syn and syn.request
+
+if v18 then
+    local ok2, result2 = pcall(v18, { Url = url, Method = "GET" })
+
+    if ok2 and result2 and result2.StatusCode == 200 and type(result2.Body) == "string"
+    and #result2.Body > 0 then
+    return result2.Body
+end
+end
+
+return nil
+end
+
+local function f4(localPath)
+    for k = 1, 5 do
+        if isfile(localPath) then
+            local ok3, customasset = pcall(getcustomasset, localPath)
+
+            if ok3 and customasset then
+                return customasset
+            end
+    end
+
+task.wait(0.3)
+end
+
+return nil
+end
+
+local v19 = { cached = 0, downloaded = 0, failed = 0 }
+local list7 = {}
+local v20 = {}
+
+local function f5(cdnUrl)
+    if v20[cdnUrl] then
+        return v20[cdnUrl]
+    end
+
+local gsub = cdnUrl:gsub("%?.*$", "")
+local match3 = gsub:match("[^/]+$") or gsub
+local lower = (gsub:match("%.(%w+)$") or "bin"):lower()
+local v21 = lower == "obj" and true
+local v22 = "AWildcat/valorant" .. "/" .. getText2(cdnUrl) .. "." .. (v21 and "mesh" or lower)
+
+if isfile(v22) then
+    v19.cached = v19.cached + 1
+else
+    print("[Valorant] downloading " .. match3)
+    local text3 = f3(cdnUrl)
+
+    if not text3 then
+        v19.failed = v19.failed + 1
+        list7[#list7 + 1] = match3 .. " (download failed)"
+        return nil
+    end
+
+if #text3 < 200 and text3:find("404") then
+    v19.failed = v19.failed + 1
+    list7[#list7 + 1] = match3 .. " (404 not found)"
+    return nil
+end
+
+if v21 then
+    local v23, v24 = f1(text3)
+
+    if not v23 then
+        v19.failed = v19.failed + 1
+        list7[#list7 + 1] = match3 .. " (no faces in obj)"
+        return nil
+    end
+
+print(("[Valorant] %s -> %d triangles"):format(match3, v24))
+
+if v24 > 20000 then
+    warn("[Valorant] " .. match3 .. " has over 20k triangles, Roblox may refuse it")
+end
+
+text3 = v23
+end
+
+if not pcall(writefile, v22, text3) then
+    v19.failed = v19.failed + 1
+    list7[#list7 + 1] = match3 .. " (could not save)"
+    return nil
+end
+
+v19.downloaded = v19.downloaded + 1
+end
+
+local v25 = f4(v22)
+
+if not v25 then
+    v19.failed = v19.failed + 1
+    list7[#list7 + 1] = match3 .. " (getcustomasset failed)"
+    return nil
+end
+
+v20[cdnUrl] = v25
+return v25
+end
+
+local v26 = {}
+
+for m = 0, 255 do
+    local bit = m
+
+    for n = 1, 8 do
+        if bit32.band(bit, 1) == 1 then
+            bit = bit32.bxor(3988292384, bit32.rshift(bit, 1))
+        else
+            bit = bit32.rshift(bit, 1)
+        end
+end
+
+v26[m] = bit
+end
+
+local function getBit(p6)
+    local count3 = 0
+    local bit2 = 4294967295
+    local v27 = 1
+    local v28 = #p6
+
+    while v27 <= v28 do
+        local lowest = math.min(v27 + 2047, v28)
+        local v29 = { string.byte(p6, v27, lowest) }
+
+        for i6 = 1, #v29 do
+            bit2 = bit32.bxor(v26[bit32.bxor(bit32.band(bit2, 255), v29[i6])], bit32.rshift(bit2, 8))
+        end
+
+    count3 = count3 + 1
+    v27 = lowest + 1
+
+    if count3 % 64 == 0 then
+        task.wait()
+    end
+end
+
+return bit32.bxor(bit2, 4294967295)
+end
+
+local function f6(p7)
+    local v30 = 1
+    local v31 = #p7
+    local v32 = 0
+    local v33 = 1
+
+    while v33 <= v31 do
+        local lowest2 = math.min(v33 + 2047, v31)
+        local v34 = { string.byte(p7, v33, lowest2) }
+
+        for i7 = 1, #v34 do
+            v30 = v30 + v34[i7]
+            v32 = v32 + v30
+        end
+
+    v30 = v30 % 65521
+    v32 = v32 % 65521
+    v33 = lowest2 + 1
+end
+
+return v32 * 65536 + v30
+end
+
+local f7
+
+local function getJoined(joined)
+    local list8 = { "x\1" }
+    local v35 = #joined
+    local v36 = 1
+
+    while v36 <= v35 do
+        local lowest3 = math.min(v36 + 65534, v35)
+        local v37 = lowest3 - v36 + 1
+        local v38 = 65535 - v37
+
+        list8[#list8 + 1] = string.char(
+        lowest3 == v35 and 1 or 0, v37 % 256, math.floor(v37 / 256), v38 % 256, math.floor(v38 / 256)
+        )
+
+        list8[#list8 + 1] = joined:sub(v36, lowest3)
+
+        v36 = lowest3 + 1
+    end
+
+list8[#list8 + 1] = f7(f6(joined))
+return table.concat(list8)
+end
+
+function f7(p8)
+    return string.char(
+    bit32.band(bit32.rshift(p8, 24), 255), bit32.band(bit32.rshift(p8, 16), 255), bit32.band(bit32.rshift(p8, 8), 255), bit32.band(p8, 255)
+    )
+end
+
+local function f8(p9, p10)
+    return f7(#p10) .. p9 .. p10 .. f7(getBit(p9 .. p10))
+end
+
+local function f9()
+    local random = Random.new(20261011)
+    local v39 = table.create(262144, 0)
+
+    local function f10(p11, p12, highest, p13)
+        local v40 = highest
+
+        if v40 < 0.7 then
+            v40 = 0.7
+        end
+
+    local rounded = math.floor(p11 + 0.5)
+    local rounded2 = math.floor(p12 + 0.5)
+    local rounded3 = math.ceil(v40)
+    local v41 = v40 * v40
+
+    for i8 = -rounded3, rounded3 do
+        local v42 = v41 - i8 * i8
+
+        if v42 >= 0 then
+            local v43 = (rounded2 + i8) % 512 * 512
+            local rounded4 = math.floor(math.sqrt(v42))
+
+            for i9 = -rounded4, rounded4 do
+                v39[v43 + (rounded + i9) % 512 + 1] = p13
+            end
+    end
+end
+end
+
+local function f11(p14, p15, p16, p17)
+    f10(p14, p15, p16, 1)
+
+    for i10 = 1, random:NextInteger(9, 16) do
+        local v44 = random:NextNumber() * 6.2832
+        local v45 = math.cos(v44)
+        local v46 = math.sin(v44)
+        local v47 = p16 * (0.7 + random:NextNumber() * 1.7)
+        local v48 = p16 * (0.14 + random:NextNumber() * 0.22)
+        local highest2 = math.max(1, v48 * 0.6)
+        local v49 = p16 * 0.7
+        local v50 = v49
+        local v51 = v49 + v47
+
+        while v50 < v51 do
+            f10(p14 + v45 * v50, p15 + v46 * v50, v48 * (1 - 0.6 * ((v50 - v49) / v47)), 1)
+            v50 = v50 + highest2
+        end
+
+    f10(p14 + v45 * v51, p15 + v46 * v51, v48 * (0.9 + random:NextNumber() * 0.7), 1)
+    local v52 = v51 + v48 * (2 + random:NextNumber() * 4)
+
+    f10(
+    p14 + v45 * v52, p15 + v46 * v52, math.max(1.2, v48 * (0.25 + random:NextNumber() * 0.4)), 1
+    )
+end
+
+for i11 = 1, math.floor(p16 / 2) do
+    local v53 = random:NextNumber() * 6.2832
+    local v54 = p16 * (1.3 + random:NextNumber() * 2.6)
+    local v55 = math.cos(v53)
+    local v56 = math.sin(v53)
+
+    f10(
+    p14 + v55 * v54, p15 + v56 * v54, math.max(1.2, p16 * (0.03 + random:NextNumber() * 0.08)), 1
+    )
+end
+
+if p17 then
+    f10(p14, p15, p16 * 0.55, 2)
+    f10(p14 + p16 * 0.25, p15 - p16 * 0.2, p16 * 0.28, 1)
+end
+end
+
+for i12 = 1, 7 do
+    local nextNumber = random:NextNumber()
+    local nextNumber2 = random:NextNumber()
+    f11(nextNumber * 512, nextNumber2 * 512, 26 + random:NextNumber() * 26, true)
+end
+
+for i13 = 1, 10 do
+    local nextNumber3 = random:NextNumber()
+    local nextNumber4 = random:NextNumber()
+    f11(nextNumber3 * 512, nextNumber4 * 512, 9 + random:NextNumber() * 10, false)
+end
+
+for i14 = 1, 140 do
+    local nextNumber5 = random:NextNumber()
+
+    f10(
+    random:NextNumber() * 512, random:NextNumber() * 512, 1.5 + nextNumber5 * nextNumber5 * 3.5, 1
+    )
+end
+
+local v57 = { [0] = { 236, 232, 225 }, [1] = { 255, 70, 85 }, [2] = { 196, 40, 56 } }
+local list9 = {}
+
+for i15 = 0, 511 do
+    local v58 = { 0 }
+    local v59 = i15 * 512
+    local v60 = 1
+
+    for i16 = 1, 512 do
+        local v61 = v57[v39[v59 + i16]]
+        local v62 = v60 + 3
+        local v63 = v61[2]
+        local v64 = v61[3]
+
+        v58[v60 + 1] = v61[1]
+        v58[v60 + 2] = v63
+
+        v60 = v60 + 3
+        v58[v62] = v64
+    end
+
+list9[#list9 + 1] = string.char(table.unpack(v58))
+
+if i15 % 64 == 0 then
+    task.wait()
+end
+end
+
+local char = string.char(8, 2, 0, 0, 0)
+
+return string.char(137, 80, 78, 71, 13, 10, 26, 10) .. f8("IHDR", "\0\0\2\0" .. "\0\0\2\0" .. char) .. f8("IDAT", getJoined(table.concat(list9))) .. f8("IEND", "")
+end
+
+local awildcatValorantSplatV1Png
+
+local function f12()
+    if not isfile("AWildcat/valorant/splat_v1.png") then
+        print("[Valorant] making splat texture (first run only)")
+        local ok4, result3 = pcall(f9)
+
+        if not ok4 or not result3 then
+            warn("[Valorant] splat texture failed: " .. tostring(result3))
+            return
+        elseif not pcall(writefile, "AWildcat/valorant/splat_v1.png", result3) then
+            warn("[Valorant] could not save splat texture")
+            return
+        end
+end
+
+awildcatValorantSplatV1Png = f4("AWildcat/valorant/splat_v1.png")
+
+if not awildcatValorantSplatV1Png then
+    warn("[Valorant] splat texture could not be loaded")
+end
+end
+
+local replacementRules = httpService:JSONDecode([[
+{
+"replacement_rules": [
+{ "name": "Profile 4", "replace_ids": [12307734932], "mode": "cdn", "enabled": true, "scale": 2.8, "texture_id": 75176051489642, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/arm/valorant-leftV2.obj" },
+{ "name": "Profile 5", "replace_ids": [12307583853], "mode": "cdn", "enabled": true, "scale": 2.8, "texture_id": 75176051489642, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/arm/valorant-rightV2.obj" },
+{ "name": "Profile 6", "replace_ids": [144076357], "mode": "id", "enabled": true, "with_id": 75176051489642 },
+{ "name": "ar body",  "replace_ids": [12613284036], "mode": "local", "enabled": true, "native_size": true, "scale": 1.35, "local_path": "Vandal/reaver_body.mesh" },
+{ "name": "ar upper", "replace_ids": [12613284249], "mode": "local", "enabled": true, "native_size": true, "scale": 1.35, "local_path": "Vandal/reaver_bits.mesh" },
+{ "name": "ar bolt",  "replace_ids": [12613283355], "mode": "local", "enabled": true, "native_size": true, "scale": 1.35, "local_path": "Vandal/reaver_bolt.mesh" },
+{ "name": "ar mag",   "replace_ids": [12613284529], "mode": "local", "enabled": true, "native_size": true, "scale": 1.35, "local_path": "Vandal/reaver_mag.mesh" },
+{ "name": "ar hide",  "replace_ids": [12613283569, 14652718299, 12613284768], "mode": "id", "enabled": true },
+{ "name": "ar shoot", "replace_ids": [13087362838], "mode": "cdn", "enabled": true, "cdn_url": "https://github.com/randomck23/Reaver-Vandel/raw/refs/heads/main/reaver%20shoot.mp3" },
+{ "name": "ar reload1", "replace_ids": [13236549929, 13236549962], "mode": "cdn", "enabled": true, "cdn_url": "https://github.com/randomck23/Reaver-Vandel/raw/refs/heads/main/reaver%20load1.mp3" },
+{ "name": "ar reload2", "replace_ids": [13455395017], "mode": "cdn", "enabled": true, "cdn_url": "https://github.com/randomck23/Reaver-Vandel/raw/refs/heads/main/reaver%20load2.mp3" },
+{ "name": "sinper", "replace_ids": [13188892651, 14002915797, 14774727092, 13188893017, 13188893115, 14778413014, 13270206222, 13455394948, 13188892855, 13188893310], "mode": "id", "enabled": true },
+{ "name": "sinper", "replace_ids": [13188892761], "mode": "cdn", "enabled": true, "splat": true, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/chamber-sinper/main.obj" },
+{ "name": "sinper", "replace_ids": [13270206087], "mode": "cdn", "enabled": true, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/sound/Preview_TourDeForce_Fire_FP_Full.wav" },
+{ "name": "sinper", "replace_ids": [13188892532], "mode": "id", "enabled": true },
+{ "name": "sinper", "replace_ids": [13269934368], "mode": "id", "enabled": true, "with_id": 89426100452654 },
+{ "name": "sinper", "replace_ids": [13188893310, 13455229188, 13455229044, 13455394948], "mode": "id", "enabled": true },
+{ "name": "dagg", "replace_ids": [73385702554774], "mode": "cdn", "enabled": true, "splat": true, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/jett-dagger/main.obj" },
+{ "name": "dagg", "replace_ids": [124614507878585], "mode": "id", "enabled": true },
+{ "name": "dagg", "replace_ids": [119886777451265], "mode": "id", "enabled": true, "with_id": 95318866540833 },
+{ "name": "dagg", "replace_ids": [129248911141724], "mode": "id", "enabled": true, "with_id": 92527815421098 },
+{ "name": "dagg", "replace_ids": [107117835992268], "mode": "id", "enabled": true, "with_id": 111373555305620 },
+{ "name": "dagg", "replace_ids": [76331161535117], "mode": "id", "enabled": true, "with_id": 138921174963297 },
+{ "name": "dagg", "replace_ids": [136507313237137], "mode": "id", "enabled": true, "with_id": 95472048087093 },
+{ "name": "dagg", "replace_ids": [91782309305074], "mode": "id", "enabled": true, "with_id": 77149665703840 },
+{ "name": "dagg", "replace_ids": [99837158417289], "mode": "id", "enabled": true },
+{ "name": "dagg", "replace_ids": [101759165907297], "mode": "cdn", "enabled": true, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/sound/Wushu_AbilX_Cast_Dagger_1P_01.wav" },
+{ "name": "dagg", "replace_ids": [76357741438822], "mode": "cdn", "enabled": true, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/sound/Wushu_AbilX_Cast_Dagger_1P_03.wav" },
+{ "name": "ar icon 1", "replace_ids": [17160682738], "mode": "cdn", "enabled": true, "cdn_url": "https://github.com/randomck23/Reaver-Vandel/blob/main/reaver%20vandel%20thumbnail.png?raw=true" },
+{ "name": "ar icon 2", "replace_ids": [13197584241], "mode": "cdn", "enabled": true, "cdn_url": "https://github.com/randomck23/Reaver-Vandel/blob/main/reaver%20vandel%20thumbnail%202.png?raw=true" },
+{ "name": "dagger", "replace_ids": [91885384580845], "mode": "cdn", "enabled": true, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/jett-dagger/daggers.png" },
+{ "name": "sinper", "replace_ids": [17160799574], "mode": "cdn", "enabled": true, "cdn_url": "https://raw.githubusercontent.com/engnyg/123f1/refs/heads/main/valorant/chamber-sinper/sniper.png" }
+]
+}
+]]).replacement_rules
+
+local function f13(p18)
+    local text4 = tostring(p18)
+
+    if text4:find("^rbxasset://") then
+        return nil
+    end
+
+return tonumber(text4:match("(%d+)"))
+end
+
+local v65 = {}
+local v66 = {}
+local count4 = 0
+
+local function f14(p19)
+    if p19.mode == "local" then
+        local v67 = f4(p19.local_path)
+
+        if v67 then
+            return v67
+        end
+
+    if p19.cdn_url then
+        warn("[Valorant] " .. tostring(p19.local_path) .. " not found in workspace, trying download")
+
+        return f5(p19.cdn_url)
+    end
+
+list7[#list7 + 1] = tostring(p19.local_path) .. " (not found in workspace)"
+return nil
+elseif p19.mode == "cdn" then
+    return f5(p19.cdn_url)
+end
+
+if p19.with_id then
+    return "rbxassetid://" .. p19.with_id
+end
+
+return ""
+end
+
+local count5 = 0
+
+local function f15(list10, list11)
+    for _, value2 in ipairs(list10) do
+        if value2.type == "group" then
+            f15(value2.children or {}, list11)
+        elseif value2.enabled then
+            list11[#list11 + 1] = value2
+        end
+end
+
+return list11
+end
+
+local list12 = f15(replacementRules, {})
+local seen = {}
+local flag = false
+
+for _, value3 in ipairs(list12) do
+    if value3.splat then
+        flag = true
+        break
+    end
+end
+
+if flag then
+    f12()
+end
+
+local v68 = {}
+local v69 = #list12
+
+for index, value4 in ipairs(list12) do
+    task.spawn(function()
+        local ok5, result4 = pcall(f14, value4)
+
+        if ok5 then
+            v68[index] = result4
+        end
+
+    v69 = v69 - 1
+end)
+end
+
+while v69 > 0 do
+    task.wait()
+end
+
+for index2, value5 in ipairs(list12) do
+    local v70 = v68[index2]
+
+    if v70 ~= nil then
+        count4 = count4 + 1
+        local textureId = value5.texture_id and "rbxassetid://" .. value5.texture_id or nil
+        local v71 = value5.mode == "local"
+
+        local baked = v71
+        baked = v71 and tostring(value5.local_path):lower():find("%.mesh$") ~= nil
+
+        local v72 = {
+        target = v70, scale = tonumber(value5.scale) or 1, splat = value5.splat == true, joints = value5.scale_joints == true, baked = baked, texture = textureId, native = value5.native_size == true, }
+
+        if baked then
+            seen[v70] = true
+        end
+
+    for _, value6 in ipairs(value5.replace_ids) do
+        local v73 = f13(value6)
+
+        if v73 then
+            v65[v73] = v72
+        end
+end
+end
+end
+
+local v74 = 0
+
+for key in pairs(seen) do
+    v74 = v74 + 1
+
+    task.spawn(function()
+        pcall(function() v66[key] = assetService:CreateMeshPartAsync(key) end)
+        v74 = v74 - 1
+    end)
+end
+
+local now = os.clock()
+
+while v74 > 0 and os.clock() - now < 15 do
+    task.wait()
+end
+
+print(("[Valorant] rules ready: %d | cached: %d | downloaded: %d | failed: %d"):format(
+count4, v19.cached, v19.downloaded, v19.failed
+))
+
+for _, value7 in ipairs(list7) do
+    warn("[Valorant] FAILED: " .. value7)
+end
+
+local v75 = {
+MeshPart = { "MeshId", "TextureID" }, SpecialMesh = { "MeshId", "TextureId" }, Sound = { "SoundId" }, Decal = { "Texture" }, Texture = { "Texture" }, ImageLabel = { "Image" }, ImageButton = { "Image" }, SurfaceAppearance = { "ColorMap", "NormalMap", "MetalnessMap", "RoughnessMap" }, }
+
+local v76 = { Sound = true, ImageLabel = true, ImageButton = true }
+local seen2 = setmetatable({}, { __mode = "k" })
+local seen3 = setmetatable({}, { __mode = "k" })
+local v77 = setmetatable({}, { __mode = "k" })
+local v78 = setmetatable({}, { __mode = "k" })
+local seen4 = setmetatable({}, { __mode = "k" })
+local map = setmetatable({}, { __mode = "k" })
+
+local function f16(instance, target)
+    if not instance:IsA("MeshPart") then
+        pcall(function() instance.MeshId = target end)
+        return
+    end
+
+pcall(function() instance.MeshId = target end)
+
+local ok6, result5 = pcall(function()
+    local meshPartAsync = v66[target]
+
+    if not meshPartAsync then
+        meshPartAsync = assetService:CreateMeshPartAsync(target)
+        v66[target] = meshPartAsync
+    end
+
+instance:ApplyMesh(meshPartAsync)
+end)
+
+if not ok6 then
+    warn("[Valorant] ApplyMesh failed: " .. tostring(result5))
+end
+end
+
+local function f17(p20)
+end
+
+local function f18(p21, key2)
+    return p21[key2]
+end
+
+local function f19(key3, p22)
+    if not p22 then
+        return
+    end
+
+local meshPart = key3:IsA("MeshPart")
+local v79 = meshPart and "TextureID" or "TextureId"
+
+pcall(function()
+    if meshPart then
+        key3.Color = Color3.new(1, 1, 1)
+    else
+        key3.VertexColor = Vector3.new(1, 1, 1)
+    end
+end)
+
+for _, value8 in ipairs(key3:GetChildren()) do
+    if value8:IsA("SurfaceAppearance") then
+        value8:Destroy()
+    end
+end
+
+if not seen3[key3] then
+    seen3[key3] = true
+
+    key3.ChildAdded:Connect(function(child)
+        if child:IsA("SurfaceAppearance") then
+            task.defer(function() pcall(function() child:Destroy() end) end)
+        end
+end)
+
+pcall(function()
+    key3:GetPropertyChangedSignal(v79):Connect(function()
+        if key3[v79] ~= p22 then
+            pcall(function() key3[v79] = p22 end)
+        end
+end)
+end)
+end
+end
+
+local f20
+
+local function f21(instance2, p23)
+    local model = instance2:FindFirstAncestorOfClass("Model") or instance2.Parent
+
+    if not model then
+        return
+    end
+
+local ok7, result6 = pcall(function() return model:GetDescendants() end)
+
+if not ok7 then
+    return
+end
+
+for _, value9 in ipairs(result6) do
+    if value9:IsA("JointInstance") and not seen4[value9]
+    and (value9.Part0 == instance2 or value9.Part1 == instance2) then
+    seen4[value9] = true
+
+    pcall(function()
+        value9.C0 = f20(value9.C0, p23)
+        value9.C1 = f20(value9.C1, p23)
+    end)
+end
+end
+end
+
+function f20(p24, p25)
+    return CFrame.new(p24.Position * p25) * (p24 - p24.Position)
+end
+
+local function f22(key4, scale, joints, native, target2)
+    task.wait(0.1)
+
+    pcall(function()
+        if key4:IsA("MeshPart") then
+            local size = v77[key4]
+
+            if not size then
+                size = key4.Size
+                v77[key4] = size
+            end
+
+        local v80 = native and v66[target2]
+
+        if v80 then
+            key4.Size = v80.Size * scale
+        else
+            key4.Size = size * scale
+        end
+elseif key4:IsA("SpecialMesh") then
+    local scale2 = v78[key4]
+
+    if not scale2 then
+        scale2 = key4.Scale
+        v78[key4] = scale2
+    end
+
+key4.Scale = scale2 * scale
+end
+end)
+
+if joints and true then
+    f21(key4, scale)
+end
+end
+
+local function f23(key5, key6, p26, p27)
+    local target3 = p26.target
+    count5 = count5 + 1
+
+    if count5 <= 15 then
+        print("[Valorant] swapped " .. key5.ClassName .. "." .. key6 .. " (" .. tostring(p27) .. ")")
+    end
+
+if key6 == "MeshId" then
+    if target3 == "" then
+        f17(key5)
+    else
+        f16(key5, target3)
+
+        if p26.baked then
+            f19(key5, "")
+        end
+
+    if p26.splat then
+        f19(key5, awildcatValorantSplatV1Png)
+    end
+
+if p26.texture then
+    f19(key5, p26.texture)
+    map[key5] = p26.texture
+end
+
+if p26.scale ~= 1 then
+    f22(key5, p26.scale, p26.joints, p26.native, target3)
+end
+end
+else
+    pcall(function() key5[key6] = target3 end)
+end
+end
+
+local function f24(p28, p29)
+    local ok8, result7 = pcall(f18, p28, p29)
+
+    if not ok8 or result7 == "" then
+        return false
+    end
+
+local v81 = f13(result7)
+local v82 = v81 and v65[v81]
+
+if not v82 then
+    return false
+end
+
+task.spawn(f23, p28, p29, v82, v81)
+return true
+end
+
+local function f25(key7)
+    local v83 = v75[key7.ClassName]
+
+    if not v83 or seen2[key7] then
+        return
+    end
+
+seen2[key7] = true
+local v84 = v76[key7.ClassName]
+
+for i17 = 1, #v83 do
+    local v85 = v83[i17]
+
+    if f24(key7, v85) or v84 then
+        pcall(function()
+            key7:GetPropertyChangedSignal(v85):Connect(function() f24(key7, v85) end)
+        end)
+end
+end
+end
+
+task.spawn(function()
+    while true do
+        task.wait(0.25)
+
+        for key8, value10 in pairs(map) do
+            if key8.Parent then
+                pcall(function()
+                    local meshPart2 = key8:IsA("MeshPart") and "TextureID" or "TextureId"
+
+                    if key8[meshPart2] ~= value10 then
+                        key8[meshPart2] = value10
+                    end
+
+                if key8:IsA("MeshPart") and key8.Color ~= Color3.new(1, 1, 1) then
+                    key8.Color = Color3.new(1, 1, 1)
+                end
+
+            for _, value11 in ipairs(key8:GetChildren()) do
+                if value11:IsA("SurfaceAppearance") then
+                    value11:Destroy()
+                end
+        end
+end)
+end
+end
+end
+end)
+
+game.DescendantAdded:Connect(f25)
+
+task.spawn(function()
+    local count6 = 0
+
+    for _, value12 in ipairs(game:GetDescendants()) do
+        f25(value12)
+        count6 = count6 + 1
+
+        if count6 % 1000 == 0 then
+            task.wait()
+        end
+end
+end)
+
+print("[Valorant] loaded")
